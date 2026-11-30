@@ -1,0 +1,13 @@
+Index: b/_pyjq.pyx
+===================================================================
+--- a/_pyjq.pyx	2026-11-30 19:57:10.977486901 +0100
++++ b/_pyjq.pyx	2026-11-30 19:57:45.440557250 +0100
+@@ -130,6 +130,8 @@
+ 
+ 
+ cdef jv pyobj_to_jv(object pyobj):
++    from ctypes import c_long as long
++
+     if isinstance(pyobj, str):
+         pyobj = pyobj.encode('utf-8')
+         return jv_string_sized(pyobj, len(pyobj))
