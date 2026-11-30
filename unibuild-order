@@ -225,7 +225,7 @@ iperf
 pscheduler-tool-iperf2
 
 ifelse(DISTRO/eval(MAJOR >= 11),Debian/1,iperf3,        # We only want iperf3 on D11 or above
-       DISTRO/eval(MAJOR >= 20),Ubuntu/1,iperf3,        # and U20, U22, or U24
+       DISTRO/eval(MAJOR >= 20),Ubuntu/1,iperf3,        # and U20 and above
        FAMILY,Debian,,
        iperf3)
 pscheduler-tool-iperf3
@@ -242,8 +242,11 @@ OWAMP_TOOL(pscheduler-tool-owping)
 OWAMP_TOOL(pscheduler-tool-powstream)
 OWAMP_TOOL(pscheduler-tool-twping)
 
-paris-traceroute
-pscheduler-tool-paris-traceroute
+define(HAVE_PARIS_TRACEROUTE,ifelse(
+       DISTRO/eval(MAJOR >= 26),Ubuntu/1,0,        # We don't want paris-traceroute on U26 or above
+       1))
+ifelse(HAVE_PARIS_TRACEROUTE,1,paris-traceroute)
+ifelse(HAVE_PARIS_TRACEROUTE,1,pscheduler-tool-paris-traceroute)
 
 pscheduler-tool-ping
 pscheduler-tool-psclock
