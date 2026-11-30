@@ -77,7 +77,16 @@ class PyCURLHandlePool(object):
         """Create a new handle or return one that exists."""
         self.skim()
 
-        if key not in self.pool:
+       	""" Ensure saved connection is still open by performing TCP handshake """
+		if key in self.pool:
+			self.pool[key].setopt(c.CONNECT_ONLY, 1)
+            try:
+                self.pool[key].perform()
+            except pycurl.error as e:
+				del self.pool[key]
+			finally:
+				self.pool[key].setopt(c.CONNECT_ONLY, 0)
+		else:
             handle = PycURLHandle()
             if bind is not None:
                 handle().setopt(pycurl.INTERFACE, str(bind))
