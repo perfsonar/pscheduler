@@ -29,6 +29,6 @@ for key, value in spec.items():
         result.append("%d-%d" % (value['lower'], value['upper']))
         continue
     
-    result.append(value)
+    result.append(str(value))
 
 pscheduler.succeed_json(result)
