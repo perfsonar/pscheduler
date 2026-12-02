@@ -38,7 +38,7 @@ else:
 diags = []
 
 for participant in [0] if result_len == 1 else [0, 1]:
-    if result_list[participant].get('diags') is not None:
+    if (result_list[participant] or {}).get('diags') is not None:
         diags.append(f'''Participant {participant}:\n{result_list[participant]['diags']}\n''')
 
 result['diags'] = '\n'.join(diags)
