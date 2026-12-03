@@ -241,19 +241,6 @@ run_timeout += send_wait_delta * hops
 
 
 #
-# AS Resolution
-#
-
-try:
-    # Dodge a reserved word
-    as_ = bool(spec['as'])
-    if as_:
-        argv.append('-A')
-except KeyError:
-    pass
-
-
-#
 # Destination (must be last since it's an argument, not a switch))
 #
 
@@ -320,11 +307,6 @@ if status != 0:
 # Dissect the results
 #
 
-try:
-    as_ = spec['as']
-except KeyError:
-    as_ = False
-
 traced_hops = []
 ips = []
 last_hop = 0
@@ -366,19 +348,8 @@ for line in stdout.split('\n'):
     hop['ip'] = ip
     ips.append(ip)
 
-
-    # AS
-
-    if as_:
-        astext = elements.pop(0)[1:-1]
-        log.debug("AS string %s", astext)
-        single_as = astext.split('/')[-1]
-        # Should look like ASnnnn or *
-        if single_as != '*':
-            hop['as'] = int(single_as[2:])
-
-
     # RTT (ms)
+
     rtt = float(elements.pop(0)[:-2]) / 1000.0
     rtt_delta = datetime.timedelta(seconds=rtt)
     hop['rtt'] = pscheduler.timedelta_as_iso8601(rtt_delta)
@@ -420,12 +391,8 @@ if hostnames and len(ips) > 0:
 
 # Figure out ASes if we're doing that
 
-try:
-    do_ases = spec['as']
-except KeyError:
-    do_ases = True
 
-if do_ases:
+if spec.get('as', False):
     ases = pscheduler.as_bulk_resolve(ips, threads=len(ips))
     for index, hop in enumerate(traced_hops):
         try:
