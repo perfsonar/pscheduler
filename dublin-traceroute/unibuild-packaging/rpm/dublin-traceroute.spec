@@ -32,6 +32,8 @@ BuildRequires:  libtins-devel
 BuildRequires:  jsoncpp-devel
 BuildRequires:  openssl-devel
 
+Patch0: 00-malformed_packet.patch
+
 %description
 A smarter traceroute
 
@@ -42,6 +44,7 @@ A smarter traceroute
 
 %prep
 %setup -q
+%patch0 -p1
 
 
 %build

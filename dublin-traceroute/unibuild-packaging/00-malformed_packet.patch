@@ -1,0 +1,39 @@
+diff -rupN dublin-traceroute-0.4.2-orig/src/traceroute_results.cc dublin-traceroute-0.4.2/src/traceroute_results.cc
+--- dublin-traceroute-0.4.2-orig/src/traceroute_results.cc	2017-10-18 19:08:12.000000000 +0000
++++ dublin-traceroute-0.4.2/src/traceroute_results.cc	2026-12-04 18:51:53.054656872 +0000
+@@ -33,6 +33,8 @@ std::shared_ptr<IP> TracerouteResults::m
+ 		ip = packet.pdu()->rfind_pdu<IP>();
+ 	} catch (pdu_not_found) {
+ 		return nullptr;
++	} catch (malformed_packet) {
++		return nullptr;
+ 	}
+ 
+ 	// Does it contain an ICMP response?
+@@ -41,6 +43,8 @@ std::shared_ptr<IP> TracerouteResults::m
+ 		icmp = ip.rfind_pdu<ICMP>();
+ 	} catch (pdu_not_found) {
+ 		return nullptr;
++	} catch (malformed_packet) {
++		return nullptr;
+ 	}
+ 
+ 	// does the ICMP contain an inner IP packet sent by us?
+@@ -49,6 +53,8 @@ std::shared_ptr<IP> TracerouteResults::m
+ 		inner_ip = icmp.rfind_pdu<RawPDU>().to<IP>();
+ 	} catch (pdu_not_found) {
+ 		return nullptr;
++	} catch (malformed_packet) {
++		return nullptr;
+ 	}
+ 
+ 	// does the inner packet contain our original UDP packet?
+@@ -57,6 +63,8 @@ std::shared_ptr<IP> TracerouteResults::m
+ 		inner_udp = inner_ip.rfind_pdu<UDP>();
+ 	} catch (pdu_not_found) {
+ 		return nullptr;
++	} catch (malformed_packet) {
++		return nullptr;
+ 	}
+ 
+ 	// Try to match the received packet against the sent packets. The flow
