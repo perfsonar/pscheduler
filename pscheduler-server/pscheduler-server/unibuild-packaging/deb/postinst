@@ -165,6 +165,9 @@ case "$1" in
             chmod u+w /var/log/pscheduler
         fi
         service rsyslog restart
+
+	# Make sure all services are started
+	pscheduler internal service start
     ;;
 
     triggered)
