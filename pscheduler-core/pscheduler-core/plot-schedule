@@ -10,9 +10,7 @@ import datetime
 import optparse
 import os
 import pscheduler
-import shutil
 import sys
-import tempfile
 import urllib.parse
 
 pscheduler.set_graceful_exit()
@@ -59,7 +57,6 @@ def get_time_with_delta(string):
 # Gargle the arguments
 #
 
-whoami = os.path.basename(sys.argv[0])
 args = sys.argv[1:]
 
 
@@ -229,204 +226,19 @@ try:
 except ValueError:
     pscheduler.fail("Server returned a malformed API level.")
 
-if api_level >= 5:
-
-    schedule_url = pscheduler.api_url(host=options.host or None, path="/schedule")
-    query = urllib.parse.urlencode({
-        "start": start.isoformat(),
-        "end": end.isoformat(),
-        "format": "png"
-    })
-    curl_args = [ "curl", "-s", "-k", "-A", "pScheduler plot-schedule" ]
-    if options.bind is not None:
-        curl_args.extend(["--interface", options.bind])
-    curl_args.append("{}?{}".format(schedule_url, query))
-
-    #print(curl_args)
-    os.execvp(curl_args[0], curl_args)
-    #pscheduler.fail("Not implemented yet.")
-    #exit(99)
+if api_level < 5:
+    pscheduler.fail('Server is too old to provide plots.  Please upgrade.')
 
 
-#
-# Locally-generated graph for older servers
-#
+schedule_url = pscheduler.api_url(host=options.host or None, path="/schedule")
+query = urllib.parse.urlencode({
+    "start": start.isoformat(),
+    "end": end.isoformat(),
+    "format": "png"
+})
+curl_args = [ "curl", "-s", "-k", "-A", "pScheduler plot-schedule" ]
+if options.bind is not None:
+    curl_args.extend(["--interface", options.bind])
+curl_args.append("{}?{}".format(schedule_url, query))
 
-# TODO: This can be removed once 4.3.x is no longer supported.
-
-
-#
-# Fetch the schedule
-#
-
-status, schedule = pscheduler.url_get(
-    pscheduler.api_url(host=options.host, path="schedule"),
-    params={
-        "start": pscheduler.datetime_as_iso8601(start),
-        "end": pscheduler.datetime_as_iso8601(end)
-        },
-    bind=options.bind,
-    throw = False
-    )
-
-if status != 200:
-    pscheduler.fail("Server returned status %d: %s" % (status, schedule))
-
-
-# Where we place each class and The list of columns depends on whether
-# or not the background classes are combined.
-
-class_levels = {
-    "exclusive": 1,
-    "normal": 2,
-    "background": 3,
-    "background-multi": 4,
-    "nonstart": 5,
-    "preempted": 6
-}
-
-# TODO: These could be pulled from the database, but there would need
-# to be an API endpoint for it.
-columns = [
-    "\\n",
-    "\\nExclusive",
-    "\\nNormal",
-    "Background\\nSingle-Result",
-    "Background\\nMulti-Result",
-    "Non\\nStarting",
-    "\\nPreempted"
-    ]
-
-
-script_terminal = [
-"""
-reset
-set terminal png notransparent truecolor size 800,1200 background rgb "#ffffff"
-"""
-]
-
-script_lines = [
-"""
-set timefmt "%Y-%m-%dT%H:%M:%S"
-
-unset xtics
-""",
-"set x2range [0.5:{0}.5]".format(len(columns) - 1),
-"""
-set x2tics out scale 0 ( \\\\
-""",
-", ".join([ '"{0}" {1}'.format(pair[1], pair[0])
-        for pair in enumerate(columns, start=0) ]) + "\\\\",
-"""
-    )
-
-
-set ydata time
-set ytics out nomirror
-set format y "%Y-%m-%d\\n%H:%M:%S"
-""",
-"""set yrange ["%s":"%s"] reverse""" \
-    % (pscheduler.datetime_as_iso8601(start),
-       pscheduler.datetime_as_iso8601(end)),
-"""set title "pScheduler Schedule for %s\\n%s""" % (
-    full_host, server_time.strftime("%F %T%z")),
-"""
-set key off
-set grid front noxtics ytics mytics linetype 0
-set boxwidth 0.9
-
-set style fill solid border lc rgb "#00e000"
-
-plot "-" using 1:2:3:2:3 \\
-  with candlesticks \\
-  linewidth 1 \\
-  linecolor rgb "#00e000" \\
-  axes x2y1"""
-]
-
-#
-# Dump it out
-#
-
-if len(schedule) == 0:
-    pscheduler.fail("Nothing scheduled %s to %s" % (
-        pscheduler.datetime_as_iso8601(start),
-        pscheduler.datetime_as_iso8601(end)
-        ))
-
-
-for run in schedule:
-
-
-    # Force times to server's time zone
-    for field in [ "start-time", "end-time" ]:
-        in_time = pscheduler.iso8601_as_datetime(run[field])
-        converted_time = in_time.astimezone(server_timezone)
-        run[field] = pscheduler.datetime_as_iso8601(converted_time)
-
-    try:
-        run_state = run["state"]
-        sched_class = run_state if run_state in [ "nonstart" ] \
-                      else run["test"]["scheduling-class"]
-    except KeyError:
-        pscheduler.fail("%s: Software too old to support this feature" \
-                        % (host))
-
-    script_lines.append(
-        "%s %s %s" % (
-            class_levels[sched_class],
-            run["start-time"],
-            run["end-time"]
-            )
-    )
-
-script_lines.append("eof\n")
-
-
-#
-# Write the plot file if that's what we were asked to do.
-#
-
-if options.plot:
-    print("\n".join(script_terminal),
-          "\n".join(script_lines)
-    )
-    pscheduler.succeed()
-
-
-#
-# Push it through GNUPlot to make a PNG
-#
-
-# run_program() can no longer gargle non-text output from programs.
-# Make a temp file, send the plot there and do a faux cat to get it to
-# stdout.
-
-png = None
-try:
-    (png_file, png_path) = tempfile.mkstemp()
-    os.close(png_file)
-
-    script = "\n".join(script_terminal) \
-             + "\nset output '%s'\n" % (png_path) \
-             + "\n".join(script_lines)
-
-    status, out, err = pscheduler.run_program("gnuplot", stdin=script)
-
-    if status != 0:
-        pscheduler.fail(err)
-
-    with open(png_path, "rb") as image:
-        shutil.copyfileobj(image, sys.stdout.buffer)
-
-#except Exception as ex:
-#    pscheduler.fail("Failed to generate plot: %s" % (ex))
-
-finally:
-    if png_path is not None:
-        os.unlink(png_path)
-
-if sys.stderr.isatty():
-    sys.stderr.write("Plotted %d runs\n" % (len(schedule)))
-
-pscheduler.succeed()
+os.execvp(curl_args[0], curl_args)
