@@ -2,6 +2,7 @@
 # Schedule-Related Pages
 #
 
+import datetime
 import pscheduler
 import tempfile
 import time
@@ -192,7 +193,15 @@ def schedule():
                     )
                     data.write(line)
                     log.debug("LINE %s", line)
+
+                # Write an out-of-range value for GNUPlot if there
+                # were no rows and we're not writing data.
+                if (not cursor.rowcount) and (out_format != 'data'):
+                    FAKE_TIME = datetime.datetime(1900, 1, 1).isoformat()
+                    data.write(f'''{CLASS_LEVELS['background']} {FAKE_TIME} {FAKE_TIME}''')
+
                 data.close()
+
             if out_format == "data":
                 return send_file(data_path)
 
