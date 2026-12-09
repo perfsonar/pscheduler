@@ -304,17 +304,15 @@ for run in schedule:
         run["state-display"]
         ))
 
-    if options.verbose and run["state"] == "nonstart":
-        print("Non-Start Reason:")
-        error = run.get("errors") or "Unspecified error"
-        print(pscheduler.indent(error.strip()))
-
-    priority = run.get("priority", None)
-    task_cli.append("(Run with tool '{}'{})".format(
-        run["task"]["tool"],
-        "" if priority is None else " at priority {}".format(priority))
-    )
-
+    if run['state'] == 'nonstart':
+        if options.verbose:
+            print("Non-Start Reason:")
+            error = run.get("errors") or "Unspecified error"
+            print(pscheduler.indent(error.strip()))
+    else:
+        priority = run.get('priority', None)
+        priority_message = '' if priority is None else f' at priority {priority}'
+        task_cli.append(f'''(Run with tool {run["task"]["tool"]}{priority_message})''')
 
     if sys.stdout.isatty():
         print(pscheduler.prefixed_wrap(
