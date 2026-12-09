@@ -35,7 +35,6 @@ Requires:	%{_pscheduler_python}-jinja2
 Requires:	%{_pscheduler_python}-jsonschema >= 3.0
 Requires:	%{_pscheduler_python}-netaddr
 Requires:	%{_pscheduler_python}-netifaces
-Requires:	%{_pscheduler_python}-ntplib
 Requires:	%{_pscheduler_python}-psutil
 Requires:	%{_pscheduler_python}-psycopg2 >= 2.6.1
 Requires:	%{_pscheduler_python}-py-radix
@@ -65,7 +64,6 @@ BuildRequires:	%{_pscheduler_python}-jinja2
 BuildRequires:	%{_pscheduler_python}-jsonschema
 BuildRequires:	%{_pscheduler_python}-netaddr
 BuildRequires:	%{_pscheduler_python}-netifaces
-BuildRequires:	%{_pscheduler_python}-ntplib
 BuildRequires:	%{_pscheduler_python}-psutil
 BuildRequires:	%{_pscheduler_python}-psycopg2 >= 2.2.0
 BuildRequires:	%{_pscheduler_python}-py-radix
