@@ -232,8 +232,7 @@ BEGIN
     IF t_version = 11
     THEN
 	ALTER TABLE run
-	ALTER COLUMN priority
-	SET DEFAULT NULL;
+	ALTER COLUMN priority DROP DEFAULT;
 
 	t_version := t_version + 1;
     END IF;
