@@ -227,6 +227,15 @@ BEGIN
         t_version := t_version + 1;
     END IF;
 
+    -- Version 11 to version 12
+    -- Remove default priority value
+    IF t_version = 11
+    THEN
+	ALTER TABLE run
+	ALTER COLUMN priority DROP DEFAULT;
+
+	t_version := t_version + 1;
+    END IF;
 
     --
     -- Cleanup
