@@ -21,7 +21,7 @@ class TestSpecIsValid(pscheduler.TestSpecIsValidUnitTest):
             "dest-node": "perf.test.net",
             "source": "localhost",
             "source-node": "localhost",
-            "schema": 1,
+            "schema": 2,
             "duration": "PT10S",
             "interval": "PT1S",
             "parallel": 1,
