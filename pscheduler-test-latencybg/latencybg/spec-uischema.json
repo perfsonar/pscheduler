@@ -36,9 +36,19 @@
                     ]
                 },
                 {
-                    "type": "Control",
-                    "scope": "#/properties/data-ports",
-                    "customComponent": "ps-input-text"
+                    "type": "HorizontalLayout",
+                    "elements": [
+                        {
+                            "type": "Control", 
+                            "scope": "#/properties/data-ports/properties/lower", 
+                            "customComponent": "ps-input-number"
+                        },
+                        {
+                            "type": "Control", 
+                            "scope": "#/properties/data-ports/properties/upper", 
+                            "customComponent": "ps-input-number"
+                        }
+                    ]
                 },
                 {
                     "type": "Control",
@@ -146,9 +156,19 @@
                     ]
                 },
                 {
-                    "type": "Control",
-                    "scope": "#/properties/data-ports",
-                    "customComponent": "ps-input-text"
+                    "type": "HorizontalLayout",
+                    "elements": [
+                        {
+                            "type": "Control", 
+                            "scope": "#/properties/data-ports/properties/lower", 
+                            "customComponent": "ps-input-number"
+                        },
+                        {
+                            "type": "Control", 
+                            "scope": "#/properties/data-ports/properties/upper", 
+                            "customComponent": "ps-input-number"
+                        }
+                    ]
                 },
                 {
                     "type": "Control",

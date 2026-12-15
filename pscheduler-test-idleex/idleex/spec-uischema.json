@@ -27,12 +27,12 @@
                 },
                 {
                     "type": "Control",
-                    "scope": "#/properties/parting-comment",
+                    "scope": "#/properties/starting-comment",
                     "customComponent": "ps-input-text"
                 },
                 {
                     "type": "Control",
-                    "scope": "#/properties/starting-comment",
+                    "scope": "#/properties/parting-comment",
                     "customComponent": "ps-input-text"
                 }
             ]
