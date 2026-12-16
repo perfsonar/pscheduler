@@ -173,7 +173,7 @@
                 {
                     "type": "Control",
                     "scope": "#/properties/headers",
-                    "customComponent": "ps-input-text"
+                    "customComponent": "ps-textarea-json"
                 },
                 {
                     "type": "Control",
