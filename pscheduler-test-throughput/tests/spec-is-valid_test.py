@@ -65,8 +65,20 @@ class TestSpecIsValid(pscheduler.TestSpecIsValidUnitTest):
         # wrong type, bandwidth is integer
         test_input = {"bandwidth": "100", "dest": "localhost"}
         self.assert_cmd(dumps(test_input), expected_valid=False)
-        
 
+    def test_marking(self):
+        # Marking should be a string
+        test_input = {"schema": 8, "dest": "localhost", "marking-strategy": 5}
+        self.assert_cmd(dumps(test_input), expected_valid=False)
+
+        # Marking should be one of {"label", "eh"}
+        test_input = {"schema": 8, "dest": "localhost", "marking-strategy": "foo"}
+        self.assert_cmd(dumps(test_input), expected_valid=False)
+
+        # These should be okay
+        for s in ["label", "eh"]:
+            test_input = {"schema": 8, "dest": "localhost", "marking-strategy": s}
+            self.assert_cmd(dumps(test_input), expected_valid=True)
 
 if __name__ == "__main__":
     unittest.main()
