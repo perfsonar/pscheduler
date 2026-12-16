@@ -29,7 +29,7 @@ except KeyError:
 
 try:
     spec = json["spec"]
-    pscheduler.json_check_schema(spec, 7)
+    pscheduler.json_check_schema(spec, 8)
 except KeyError:
     pscheduler.succeed_json({
         "can-run": False,
@@ -52,7 +52,8 @@ supported_options = ["schema",
                      "mss", "bandwidth", "udp", "buffer-length", "fq-rate",
                      "ip-tos", "local-address", "ip-version", "congestion",
                      "zero-copy", "flow-label", "client-cpu-affinity",
-                     "server-cpu-affinity", "loopback"
+                     "server-cpu-affinity", "loopback",
+                     "marking-strategy", "experiment-id", "activity-id"
                      ]
 
 for option in spec:

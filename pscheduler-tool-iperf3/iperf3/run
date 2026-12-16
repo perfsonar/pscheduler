@@ -243,7 +243,69 @@ def run_client():
     if 'flow-label' in test_spec and test_spec['flow-label'] != None:
         iperf3_args.append('-L')
         iperf3_args.append(test_spec['flow-label'])
-    
+
+    if 'marking-strategy' in test_spec and test_spec['marking-strategy'] != None:
+        strategy_raw = test_spec['marking-strategy']
+        activity_id = test_spec.get('activity-id', DEFAULT_ACTIVITY_ID)
+        experiment_id = test_spec.get('experiment-id', DEFAULT_EXPERIMENT_ID)
+
+        logger.debug(f"spec configured marking: {strategy_raw}, {activity_id}, {experiment_id}")
+
+        four_or_six, destination_ipvx = pscheduler.ip_addr_version(destination, ip_version = 6)
+        if four_or_six == None:
+            logger.debug(f"couldn't resolve {destination} to an IPv6 address, bailing on marking")
+        else:
+            # Explicitly bind to a client port to nail down iperf3 traffic from eBPF. Maybe
+            # allow the eBPF program not to filter on source port? Sounds messy though...
+            iperf3_args.append('--cport')
+            iperf3_args.append(DEFAULT_CLIENT_PORT)
+
+            # No need to clean up: loosing all references to marker will trigger the garbage collector
+            # and nicely handling all the tearing down for us.
+            try:
+                import flowdmarker, ipaddress
+
+                try:
+                    logger.debug(f"running with libbpf version: {flowdmarker.marker.libbpfVersion()}")
+
+                    public_interfaces = flowdmarker.publicInterfaces()
+
+                    logger.debug(f"marking on interface ids {public_interfaces}")
+
+                    # TODO: maybe lower MSS if running with EH marking?
+                    # TODO: we need to run `setcap all+eip /usr/bin/python3.10` on the container!
+
+                    strategy = {
+                        "label": flowdmarker.STRATEGY_LABEL, "eh": flowdmarker.STRATEGY_DESTINATION
+                    }.get(strategy_raw, flowdmarker.STRATEGY_LABEL)
+
+                    logger.debug(f"marking with strategy {strategy}")
+
+                    marker = flowdmarker.Marker(public_interfaces, strategy = strategy, match_all = False, debug = False)
+
+                    logger.debug("strating marking")
+                    marker.mark()
+
+                    mark = marker.genMark(experiment_id, activity_id)
+                    logger.debug(f"generated mark for experiment id {experiment_id}, activity id {activity_id}: {mark}")
+
+                    p = int(test_spec['parallel']) if 'parallel' in test_spec and test_spec['parallel'] != None else 1
+                    logger.debug(f"marking {p} parallel flows")
+                    for i in range(p):
+                        sport = DEFAULT_CLIENT_PORT + i
+                        logger.debug(f"inserting entry: {destination_ipvx}, {server_port}, {sport}, {mark}")
+                        marker.labelFlow(ipaddress.IPv6Address(destination_ipvx), int(server_port), sport, mark)
+
+                    logger.debug("marking triggered!")
+
+                except RuntimeError as err:
+                    logger.debug(f"runtime error: {err}")
+                except AttributeError as err:
+                    logger.debug(f"attribute error: {err}")
+
+            except ModuleNotFoundError as err:
+                logger.debug(f"couldn't import flowdmarker: {err}, bailing on marking")
+
     if reverse:
         iperf3_args.append('-R')
 

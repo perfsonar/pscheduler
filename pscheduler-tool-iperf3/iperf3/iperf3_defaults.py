@@ -24,3 +24,12 @@ CONFIG_FILE = '/etc/pscheduler/tool/iperf3.conf'
 
 # Default install location of iperf3
 DEFAULT_IPERF3_PATH = '/usr/bin/iperf3'
+
+# Default client port to use for marking traffic egressing from this host
+DEFAULT_CLIENT_PORT = 2345
+
+# Default experiment identifier from https://scitags.org/api.json
+DEFAULT_EXPERIMENT_ID = 1
+
+# Default activity identifier from https://scitags.org/api.json
+DEFAULT_ACTIVITY_ID = 2
