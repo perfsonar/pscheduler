@@ -262,6 +262,8 @@ def run_client():
 
             # No need to clean up: loosing all references to marker will trigger the garbage collector
             # and nicely handling all the tearing down for us.
+
+            # NOTE: we need to run `setcap all+eip $(realpath $(which python3))` on the container
             try:
                 import flowdmarker, ipaddress
 
@@ -270,10 +272,11 @@ def run_client():
 
                     public_interfaces = flowdmarker.publicInterfaces()
 
-                    logger.debug(f"marking on interface ids {public_interfaces}")
+                    # There's surely an unintelligible, more pythonic way to do this :P
+                    interface_ids = [interface[0] for interface in public_interfaces]
+                    min_mtu = min([interface[1] for interface in public_interfaces])
 
-                    # TODO: maybe lower MSS if running with EH marking?
-                    # TODO: we need to run `setcap all+eip /usr/bin/python3.10` on the container!
+                    logger.debug(f"marking on interface ids {interface_ids}")
 
                     strategy = {
                         "label": flowdmarker.STRATEGY_LABEL, "eh": flowdmarker.STRATEGY_DESTINATION
@@ -281,7 +284,19 @@ def run_client():
 
                     logger.debug(f"marking with strategy {strategy}")
 
-                    marker = flowdmarker.Marker(public_interfaces, strategy = strategy, match_all = False, debug = False)
+                    # Don't override a manually set MSS
+                    if strategy == flowdmarker.STRATEGY_DESTINATION and '-M' not in iperf3_args:
+                        iperf3_args.append('-M')
+
+                        # Set the MSS to MTU - L3HDR - L4HDR - EH. For a typical 1500 MTU this
+                        # becomes 1432. Note we assume we're running over IPv6 @ L3 and TCP @ L4.
+                        mss = min_mtu - 40 - 20 - 8
+
+                        logger.debug(f"setting mss to {mss} for a minimum mtu of {min_mtu}")
+
+                        iperf3_args.append(mss)
+
+                    marker = flowdmarker.Marker(interface_ids, strategy = strategy, match_all = False, debug = False)
 
                     logger.debug("strating marking")
                     marker.mark()
