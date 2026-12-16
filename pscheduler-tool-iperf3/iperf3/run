@@ -102,7 +102,7 @@ if participants > 1:
     # If the other end is believed-vulnerable, the local iperf3 has
     # the compatibility switch and we're the server side, use it.
 
-    if participant == 2 \
+    if participant == 1 \
        and other_version < packaging.version.Version('3.17') \
        and my_version >= packaging.version.Version('3.17'):
         logger.debug(f'Other side is using an old iperf3 ({other_version}); running in vulnerable mode')
