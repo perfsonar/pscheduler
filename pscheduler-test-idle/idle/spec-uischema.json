@@ -6,18 +6,23 @@
             "elements": [
                 {
                     "type": "Control",
-                    "scope": "#/properties/schema",
-                    "customComponent": "ps-input-text"
-                },
-                {
-                    "type": "Control",
                     "scope": "#/properties/duration",
                     "customComponent": "ps-input-text"
                 },
                 {
-                    "type": "Control",
-                    "scope": "#/properties/host-node",
-                    "customComponent": "ps-input-text"
+                    "type": "HorizontalLayout", 
+                    "elements": [
+                        {
+                            "type": "Control", 
+                            "scope": "#/properties/host", 
+                            "customComponent": "ps-input-text"
+                        },
+                        {
+                            "type": "Control", 
+                            "scope": "#/properties/host-node", 
+                            "customComponent": "ps-input-text"
+                        }
+                    ]
                 },
                 {
                     "type": "Control",
@@ -36,13 +41,13 @@
             "elements": [
                 {
                     "type": "Control",
-                    "scope": "#/properties/schema",
+                    "scope": "#/properties/duration",
                     "customComponent": "ps-input-text"
                 },
                 {
                     "type": "Control",
-                    "scope": "#/properties/duration",
-                    "customComponent": "ps-input-text"
+                    "scope": "#/properties/host",
+                    "customComponent": "ps-input-text-multi"
                 },
                 {
                     "type": "Control",

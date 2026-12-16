@@ -36,9 +36,19 @@
                     ]
                 },
                 {
-                    "type": "Control",
-                    "scope": "#/properties/data-ports",
-                    "customComponent": "ps-input-text"
+                    "type": "HorizontalLayout",
+                    "elements": [
+                        {
+                            "type": "Control", 
+                            "scope": "#/properties/data-ports/properties/lower", 
+                            "customComponent": "ps-input-number"
+                        },
+                        {
+                            "type": "Control", 
+                            "scope": "#/properties/data-ports/properties/upper", 
+                            "customComponent": "ps-input-number"
+                        }
+                    ]
                 },
                 {
                     "type": "HorizontalLayout",
@@ -141,9 +151,19 @@
                     ]
                 },
                 {
-                    "type": "Control",
-                    "scope": "#/properties/data-ports",
-                    "customComponent": "ps-input-text"
+                    "type": "HorizontalLayout",
+                    "elements": [
+                        {
+                            "type": "Control", 
+                            "scope": "#/properties/data-ports/properties/lower", 
+                            "customComponent": "ps-input-number"
+                        },
+                        {
+                            "type": "Control", 
+                            "scope": "#/properties/data-ports/properties/upper", 
+                            "customComponent": "ps-input-number"
+                        }
+                    ]
                 },
                 {
                     "type": "HorizontalLayout",
@@ -247,6 +267,21 @@
                             "type": "Control",
                             "scope": "#/properties/dest-node",
                             "customComponent": "ps-input-text"
+                        }
+                    ]
+                },
+                {
+                    "type": "HorizontalLayout",
+                    "elements": [
+                        {
+                            "type": "Control", 
+                            "scope": "#/properties/data-ports/properties/lower", 
+                            "customComponent": "ps-input-number"
+                        },
+                        {
+                            "type": "Control", 
+                            "scope": "#/properties/data-ports/properties/upper", 
+                            "customComponent": "ps-input-number"
                         }
                     ]
                 },
@@ -357,6 +392,21 @@
                             "type": "Control",
                             "scope": "#/properties/dest-node",
                             "customComponent": "ps-input-text"
+                        }
+                    ]
+                },
+                {
+                    "type": "HorizontalLayout",
+                    "elements": [
+                        {
+                            "type": "Control", 
+                            "scope": "#/properties/data-ports/properties/lower", 
+                            "customComponent": "ps-input-number"
+                        },
+                        {
+                            "type": "Control", 
+                            "scope": "#/properties/data-ports/properties/upper", 
+                            "customComponent": "ps-input-number"
                         }
                     ]
                 },
