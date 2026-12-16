@@ -76,6 +76,11 @@ class CliToSpecTest(pscheduler.TestCliToSpecUnitTest):
         })
         
 
+    def test_marking(self):
+        self.assert_arg_map({
+            "marking-strategy": {"val": "eh"}
+        })
+
     def test_bad_input(self):
         self.run_cmd("", args=["--nope", "5"], expected_status=1, 
             json_out=False, expected_stderr= "no such option: --nope\n")
