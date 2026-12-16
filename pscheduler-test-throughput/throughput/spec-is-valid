@@ -30,6 +30,12 @@ if ('single-ended' in json) and ('loopback' in json):
         "error": "Single-ended and loopback modes are mutually exclusive"
     })
 
+if ('flow-label' in json) and (json.get('marking-strategy', 'foo') == 'label'):
+    pscheduler.succeed_json({
+        "valid": False,
+        "error": "flow-label and a label marking-strategy are mutually exclusive"
+    })
+
 pscheduler.succeed_json({
     "valid": valid
 })
