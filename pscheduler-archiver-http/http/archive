@@ -76,14 +76,21 @@ class PyCURLHandlePool(object):
     def __call__(self, key, bind=None, timeout=None):
         """Create a new handle or return one that exists."""
         self.skim()
-
-        if key not in self.pool:
-            handle = PycURLHandle()
-            if bind is not None:
-                handle().setopt(pycurl.INTERFACE, str(bind))
-            if timeout is not None:
-                handle().setopt(pycurl.TIMEOUT, timeout)
-            self.pool[key] = handle
+        if key in self.pool:
+            self.pool[key].setopt(c.CONNECT_ONLY, 1)
+            try:
+               self.pool[key].perform()
+               self.pool[key].setopt(c.CONNECT_ONLY, 0)
+               return self.pool[key]()
+            except pycurl.error as e:
+                del self.pool[key]
+            
+        handle = PycURLHandle()
+        if bind is not None:
+            handle().setopt(pycurl.INTERFACE, str(bind))
+        if timeout is not None:
+            handle().setopt(pycurl.TIMEOUT, timeout)
+        self.pool[key] = handle
 
         return self.pool[key]()
 
