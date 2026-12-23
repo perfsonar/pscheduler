@@ -585,7 +585,7 @@ systemctl reload-or-try-restart postgresql
 #
 # Database
 #
-%defattr(-,%{_pscheduler_user},%{_pscheduler_group},-)
+%defattr(-,root,root,-)
 %license LICENSE
 %{_pscheduler_datadir}/*
 %attr(400,-,-)%verify(user group mode) %{db_config_dir}/*
